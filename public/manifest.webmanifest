@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "PWHL San Jose Sea Lions Flashcards",
+  "short_name": "Sea Lions",
+  "description": "San Jose Sea Lions roster flashcards and player quiz.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#061b34",
+  "theme_color": "#061b34",
+  "icons": [
+    {
+      "src": "./icons/sea-lions-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/sea-lions-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
