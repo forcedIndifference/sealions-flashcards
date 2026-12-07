@@ -1,3 +1,5 @@
+import { test, expect } from '@playwright/test';
+
 test.beforeEach(async ({ page }) => {
   // Playwright creates an isolated browser context for each test.
   await page.goto('/');
