@@ -6,7 +6,7 @@ test('installed app shell keeps shared images and mastery available offline', as
 
   // Load a shared same-origin image while online so the service worker caches it.
   const onlineImage = await page.evaluate(async () => {
-    const response = await fetch('./players/offline-test.svg');
+    const response = await fetch('./test-fixtures/offline-test.svg');
     return { ok: response.ok, contentType: response.headers.get('content-type') };
   });
   expect(onlineImage.ok).toBe(true);
@@ -25,7 +25,7 @@ test('installed app shell keeps shared images and mastery available offline', as
   await expect(page.getByText(/Mastered: 1 \/ \d+/)).toBeVisible();
 
   const offlineImage = await page.evaluate(async () => {
-    const response = await fetch('./players/offline-test.svg');
+    const response = await fetch('./test-fixtures/offline-test.svg');
     return { ok: response.ok, contentType: response.headers.get('content-type') };
   });
   expect(offlineImage.ok).toBe(true);
