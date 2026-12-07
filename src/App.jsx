@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createQuizRound, filterPlayers } from './quizLogic.js';
-import { parseBackupPayload } from './backupLogic.js';
-import { getMediaForPlayer } from './playerMedia.js';
-import { loadMediaVault, saveMediaVaultAndBackup, loadBackupSnapshot } from './mediaStorage.js';
+import { getPlayerImagePath } from './playerMedia.js';
 
 const INITIAL_PLAYERS = [
   // Goalies
@@ -65,7 +63,7 @@ function createPlaceholderAvatar(player) {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
-function compressFileToSquareDataUrl(file, cropBox = null, outputSize = 360) {
+export default function App() {file, cropBox = null, outputSize = 360) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = reject;
@@ -111,9 +109,6 @@ function compressFileToSquareDataUrl(file, cropBox = null, outputSize = 360) {
 
 export default function App() {
   const [players] = useState(INITIAL_PLAYERS);
-  const [mediaVault, setMediaVault] = useState({});
-  const [isVaultLoaded, setIsVaultLoaded] = useState(false);
-  const vaultSaveQueueRef = useRef(Promise.resolve());
   const [masteredIds, setMasteredIds] = useState(() => {
     try {
       const saved = localStorage.getItem(MASTERED_KEY);
@@ -123,7 +118,7 @@ export default function App() {
     }
   });
 
-  const [mode, setMode] = useState('flashcards'); // 'flashcards' | 'quiz' | 'edit'
+  const [mode, setMode] = useState('flashcards');
   const [filterPos, setFilterPos] = useState('All');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
@@ -142,24 +137,16 @@ export default function App() {
   const [quizFeedback, setQuizFeedback] = useState(null);
   const quizAdvanceTimerRef = useRef(null);
 
-  // Cropper modal state
-  const [cropModalPlayer, setCropModalPlayer] = useState(null);
-  const [cropSourceUrl, setCropSourceUrl] = useState('');
-  const [cropNaturalSize, setCropNaturalSize] = useState({ width: 1, height: 1 });
-  const [cropBox, setCropBox] = useState({ sx: 0, sy: 0, sSize: 100 });
-  const [isDraggingCrop, setIsDraggingCrop] = useState(false);
-  const dragStartRef = useRef({ x: 0, y: 0, sx: 0, sy: 0 });
-  const cropStageRef = useRef(null);
-
-  // Backup & Android-friendly text import/export state
-  const [backupText, setBackupText] = useState('');
-  const [statusBanner, setStatusBanner] = useState('');
-  const fileInputRef = useRef(null);
-  const importFileRef = useRef(null);
 
   useEffect(() => {
-    let isActive = true;
-    loadMediaVault().then(vault => {
+    try {
+      localStorage.setItem(MASTERED_KEY, JSON.stringify(masteredIds));
+    } catch {
+      // ignore storage errors
+    }
+  }, [masteredIds]);
+
+.then(vault => {
       if (isActive) {
         // Preserve any photo edits made while the initial IndexedDB load was pending.
         setMediaVault(currentVault => ({ ...(vault || {}), ...currentVault }));
@@ -184,18 +171,10 @@ export default function App() {
       });
   }, [mediaVault, isVaultLoaded]);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(MASTERED_KEY, JSON.stringify(masteredIds));
-    } catch {
-      // ignore storage errors
-    }
-  }, [masteredIds]);
-
   const filteredPlayers = filterPlayers(players, filterPos);
   const currentCard = filteredPlayers[currentIndex] || filteredPlayers[0];
 
-  const updatePlayerMedia = (player, patch) => {
+  const buildQuizRound = (player, patch) => {
     setMediaVault(prev => {
       const existing = getMediaForPlayer(prev, player);
       return {
@@ -429,6 +408,22 @@ export default function App() {
   };
 
   const renderPlayerAvatar = (player, sizeClass = 'w-32 h-32') => {
+    const imagePath = getPlayerImagePath(player, import.meta.env.BASE_URL);
+    const src = imagePath || createPlaceholderAvatar(player);
+
+    return (
+      <div className={`${sizeClass} rounded-full overflow-hidden border-4 border-blue-500/40 bg-slate-900 flex items-center justify-center shadow-lg`}>
+        <img
+          src={src}
+          alt={player.name}
+          className="w-full h-full object-cover select-none"
+          onError={imagePath ? (event) => { event.currentTarget.src = createPlaceholderAvatar(player); } : undefined}
+        />
+      </div>
+    );
+  };
+
+
     const media = getMediaForPlayer(mediaVault, player);
     const src = media.image || createPlaceholderAvatar(player);
     const hasCustomPhoto = Boolean(media.image);
@@ -448,10 +443,8 @@ export default function App() {
     );
   };
 
-  const maxCropSize = Math.max(32, Math.min(cropNaturalSize.width, cropNaturalSize.height));
-
   return (
-    <div data-testid="app-root" data-storage-ready={isVaultLoaded ? 'true' : 'false'} className="min-h-screen bg-[#061b34] text-slate-100 p-4 md:p-8 font-sans">
+    <div data-testid="app-root" className="min-h-screen bg-[#061b34] text-slate-100 p-4 md:p-8 font-sans">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-blue-900/50 pb-5 mb-6">
@@ -460,15 +453,14 @@ export default function App() {
               PWHL San Jose Sea Lions
             </h1>
             <p className="text-slate-400 text-sm mt-1">
-              Roster Flashcards, Jersey Number & Name Trainer, and Photo Vault
+              Roster Flashcards and Jersey Number & Name Trainer
             </p>
           </div>
 
           <nav className="flex flex-wrap gap-2">
             {[
               { id: 'flashcards', label: 'Flashcards' },
-              { id: 'quiz', label: 'Quiz Mode' },
-              { id: 'edit', label: 'Manage Photos' }
+              { id: 'quiz', label: 'Quiz Mode' }
             ].map(tab => (
               <button
                 key={tab.id}
@@ -486,7 +478,7 @@ export default function App() {
           </nav>
         </header>
 
-        {statusBanner && (
+        {/* FLASHCARDS TAB */}
           <div className="mb-6 bg-blue-950/60 border border-blue-700/50 text-blue-200 px-4 py-3 rounded-xl text-sm flex items-center justify-between gap-3">
             <span>{statusBanner}</span>
             <button onClick={() => setStatusBanner('')} className="text-xs text-blue-300 hover:text-white">
@@ -755,7 +747,9 @@ export default function App() {
           </div>
         )}
 
-        {/* MANAGE PHOTOS & BACKUP TAB */}
+      </div>
+    </div>
+  );
         {mode === 'edit' && (
           <div className="space-y-6">
             <div className="bg-[#0b3d66] border border-blue-300/40 rounded-2xl p-5">
