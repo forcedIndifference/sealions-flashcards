@@ -1,35 +1,11 @@
-export const DEFAULT_MEDIA_ENTRY = {
-  image: '',
-  cropX: 50,
-  cropY: 30,
-  zoom: 1
+// Add centrally maintained player photos here as files in public/players/.
+// Example: 30: '30-corinne-schroeder.jpg'
+// Use the player's roster ID as the key. Leave players without a photo out of this map.
+export const PLAYER_IMAGE_FILES = {
 };
 
-function normalizeName(name) {
-  return (name || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, '');
-}
-
-export function getMediaForPlayer(vault, player) {
-  if (vault[player.id]) {
-    return { ...DEFAULT_MEDIA_ENTRY, ...vault[player.id] };
-  }
-
-  const targetNorm = normalizeName(player.name);
-  const matchedKey = Object.keys(vault).find((key) => {
-    const entry = vault[key];
-    return entry && (
-      (entry.playerName && normalizeName(entry.playerName) === targetNorm) ||
-      Number(entry.number) === Number(player.number)
-    );
-  });
-
-  if (matchedKey) {
-    return { ...DEFAULT_MEDIA_ENTRY, ...vault[matchedKey] };
-  }
-
-  return { ...DEFAULT_MEDIA_ENTRY };
+export function getPlayerImagePath(player, baseUrl = '/') {
+  const fileName = PLAYER_IMAGE_FILES[player.id];
+  if (!fileName) return null;
+  return `${baseUrl}players/${fileName}`;
 }
