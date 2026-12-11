@@ -469,6 +469,9 @@ export default function App() {
           </div>
         )}
 
+        <footer className="mt-8 border-t border-blue-900/50 pt-4 text-center text-xs text-slate-400">
+          Unofficial fan app. Not affiliated with or endorsed by the PWHL or the San Jose Sea Lions.
+        </footer>
       </div>
     </div>
   );
