@@ -1,7 +1,7 @@
 // Add centrally maintained player photos here as files in public/players.
 // Use the player's roster ID as the key. Leave players without a photo out of this map.
 export const PLAYER_IMAGE_FILES = {
-  2: 'keopple.png',
+  2: 'koepple.png',
   5: 'guilday.png',
 };
 
