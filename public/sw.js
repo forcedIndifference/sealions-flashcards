@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sea-lions-app-shell-v4';
+const CACHE_NAME = 'sea-lions-app-shell-v5';
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {

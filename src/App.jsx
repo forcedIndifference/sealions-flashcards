@@ -255,7 +255,7 @@ export default function App() {
                           e.stopPropagation();
                           toggleMastered(currentCard.id);
                         }}
-                        className={`text-xl transition ${masteredIds.includes(currentCard.id) ? 'text-orange-400' : 'text-slate-600 hover:text-slate-400'}`}
+                        className={`text-xl transition ${masteredIds.includes(currentCard.id) ? 'text-orange-400' : 'text-slate-400 hover:text-slate-300'}`}
                         title="Toggle mastered"
                       >
                         ★
