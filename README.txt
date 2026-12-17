@@ -18,7 +18,8 @@ Install Node.js and npm, then run:
   npm run preview
 
 DEPLOYMENT
-The GitHub Actions workflows test the app and deploy the production build to GitHub Pages when Pages is configured to use GitHub Actions.
+GitHub Actions tests branches and pull requests. Production deployment is manually dispatched from main only, after approval. Logic tests, production build and browser tests must succeed before the tested build is uploaded to GitHub Pages.
+Stable releases use semantic version tags (vMAJOR.MINOR.PATCH) after production acceptance. Review service worker cache version for resource changes. Preserve player IDs and local mastery.
 
 PLAYER PHOTOS
-Only add images you have permission to redistribute publicly. See public/players/README.md for mapping instructions.
+Only add images with verified public redistribution rights and accessible attribution in the same change. Use placeholders otherwise. See public/players/README.md for mapping instructions.

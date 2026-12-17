@@ -101,3 +101,14 @@ test('PWA manifest and offline app shell work in production preview', async ({ p
   await expect(page.getByRole('heading', { name: 'PWHL San Jose Sea Lions' })).toBeVisible();
   await page.context().setOffline(false);
 });
+
+
+test('mastery star uses consistent unmastered color before and after toggling', async ({ page }) => {
+  const star = page.getByTitle('Toggle mastered');
+  await expect(star).toHaveClass(/\btext-slate-400\b/);
+  await star.click();
+  await expect(star).toHaveClass(/\btext-orange-400\b/);
+  await star.click();
+  await expect(star).toHaveClass(/\btext-slate-400\b/);
+  await expect(page.getByText(/Mastered: 0 \/ \d+/)).toBeVisible();
+});

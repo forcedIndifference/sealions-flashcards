@@ -23,3 +23,8 @@ test('shared photo paths use the configured public base URL', () => {
 test('unknown player IDs do not resolve to another player photo', () => {
   assert.equal(getPlayerImagePath({ ...player, id: 999 }, '/'), null);
 });
+
+
+test('rights-unverified photos are not mapped', () => {
+  for (const id of [2, 5]) assert.equal(getPlayerImagePath({ id }, './'), null);
+});
